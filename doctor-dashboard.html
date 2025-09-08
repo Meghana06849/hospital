@@ -1,0 +1,65 @@
+<!-- doctor-dashboard.html -->
+const slotsEl = document.getElementById('todaySlots')
+const requestsEl = document.getElementById('requests')
+
+
+// Mock data (replace with GET /api/doctor/:id/schedule)
+const slots = [
+{time:'09:30', patient:'--'},
+{time:'10:00', patient:'Rohit Sharma'},
+{time:'10:30', patient:'--'},
+{time:'11:00', patient:'Asha K.'}
+]
+
+
+function renderSlots(){
+slotsEl.innerHTML = ''
+slots.forEach((s,i)=>{
+const d = document.createElement('div'); d.className='slot'
+d.innerHTML = `<strong>${s.time}</strong> — ${s.patient} <div style="float:right"><button data-i="${i}" class="toggle">Toggle</button></div>`
+slotsEl.appendChild(d)
+})
+}
+
+
+// Mock pending requests
+const requests = [{id:1,patient:'Megha N',time:'13:30'},{id:2,patient:'Arjun',time:'14:00'}]
+function renderRequests(){
+requestsEl.innerHTML = ''
+requests.forEach(r=>{
+const div = document.createElement('div'); div.className='slot'
+div.innerHTML = `<div><strong>${r.patient}</strong> wants ${r.time} <div style="float:right"><button data-id="${r.id}" class="accept">Accept</button> <button data-id="${r.id}" class="decline">Decline</button></div></div>`
+requestsEl.appendChild(div)
+})
+}
+
+
+document.addEventListener('click', e=>{
+if(e.target.matches('.toggle')){
+const i = +e.target.dataset.i
+slots[i].patient = slots[i].patient === '--' ? 'Walk-in' : '--'
+renderSlots()
+}
+if(e.target.matches('.accept')){
+alert('Accepted — call backend to mark confirmed')
+}
+if(e.target.matches('.decline')){
+alert('Declined — call backend to notify patient')
+}
+})
+
+
+document.getElementById('saveHours').addEventListener('click', ()=>{
+const from = document.getElementById('workFrom').value
+const to = document.getElementById('workTo').value
+alert('Saved working hours '+from+' — '+to+' (POST to /api/doctor/schedule)')
+})
+
+
+document.getElementById('logout').addEventListener('click', ()=>location.href='patient-login.html')
+
+
+renderSlots(); renderRequests();
+</script>
+</body>
+</html>
